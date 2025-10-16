@@ -37,6 +37,33 @@ class EventController extends AbstractController
         ]);
     }
 
+    #[Route("/editEvent/{id}", name: "Event", requirements: ["id" => "\d+"], methods: ["GET", "POST"])]
+    public function edit(event $event, Request $request, EntityManagerInterface $em)
+    {
+        //dd ($event);
+        $oldevent = $event->getTitle();
+        $form = $this->createForm(EventType::class, $event);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            try {
+                $em->flush();
+                $this->addFlash('success', "L'evenement a bien été modifié");
+            } catch (\Exception $exception) {
+                $this->addFlash('error', $exception->getMessage());
+            }
+
+            return $this->redirectToRoute("event_show", [
+                "id" => $event->getId()
+            ]);
+        }
+
+        return $this->render("new.html.twig", [
+            "form" => $form,
+            "Event" => $event
+        ]);
+    }
+
     #[Route("/change/date/{id}", name: "change_date", requirements: ['id' => '\d+'], methods: ['POST'])]
     public function changeDate(Event $event, Request $request, EntityManagerInterface $em)
     {

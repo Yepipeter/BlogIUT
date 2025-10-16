@@ -38,4 +38,5 @@ class PlanningController extends AbstractController
         }
         return $this->json($tabEvents);
     }
+
 }
